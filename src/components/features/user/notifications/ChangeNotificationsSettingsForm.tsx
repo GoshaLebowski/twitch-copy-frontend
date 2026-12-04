@@ -1,33 +1,26 @@
-'use client';
+'use client'
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useTranslations } from 'next-intl';
-import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useTranslations } from 'next-intl'
+import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
 
+import { Form, FormField } from '@/components/ui/common/Form'
+import {
+	ToggleCard,
+	ToggleCardSkeleton
+} from '@/components/ui/elements/ToggleCard'
 
+import { useChangeNotificationsSettingsMutation } from '@/graphql/generated/output'
 
-import { Form, FormField } from '@/components/ui/common/Form';
-import { ToggleCard, ToggleCardSkeleton } from '@/components/ui/elements/ToggleCard';
+import { useCurrent } from '@/hooks/useCurrent'
 
-
-
-import { useChangeNotificationsSettingsMutation } from '@/graphql/generated/output';
-
-
-
-import { useCurrent } from '@/hooks/useCurrent';
-
-
+import { TG_BOT } from '@/libs/constants/url.constants'
 
 import {
 	type TypeChangeNotificationSettingsSchema,
 	changeNotificationSettingsSchema
 } from '@/schemas/user/change-notifications-settings.schema'
-
-
-
-
 
 export function ChangeNotificationsSettingsForm() {
 	const t = useTranslations(`dashboard.settings.notifications`)
@@ -49,9 +42,12 @@ export function ChangeNotificationsSettingsForm() {
 			onCompleted(data) {
 				toast.success(t(`successMessage`))
 
-				if (data.changeNotificationsSettings.notificationSettings.telegramNotifications) {
+				if (
+					data.changeNotificationsSettings.notificationSettings
+						.telegramNotifications
+				) {
 					window.open(
-						`https://t.me/teststream_leb_bot?start=${data.changeNotificationsSettings.telegramAuthToken}`,
+						`https://t.me/${TG_BOT}?start=${data.changeNotificationsSettings.telegramAuthToken}`,
 						`_blank`
 					)
 				}
