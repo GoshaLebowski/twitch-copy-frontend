@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
 		remotePatterns: [
 			{
 				protocol: 'https',
-				hostname: 'a7034cfe-7e6e-453c-8e6a-f003dcb63a4e.selstorage.ru'
+				hostname: 'a36faa92-85aa-4e05-b3cc-85acc048c39e.selstorage.ru'
 			}
 		]
 	},
