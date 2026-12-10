@@ -90,7 +90,7 @@ export function LoginForm() {
 					className={`grid gap-y-3`}
 				>
 					{isShowTwoFactor ? (
-						<>
+						<div className={`grid gap-y-3`}>
 							<FormField
 								control={form.control}
 								name={`pin`}
@@ -119,7 +119,7 @@ export function LoginForm() {
 								control={form.control}
 								turnstileRef={turnstileRef}
 							/>
-						</>
+						</div>
 					) : (
 						<>
 							<FormField
