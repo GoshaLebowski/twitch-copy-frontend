@@ -2,7 +2,7 @@
 	"layout": {
 		"header": {
 			"logo": {
-					"platform": "Платформа для стримов"
+				"platform": "Платформа для стримов"
 			},
 			"headerMenu": {
 				"login": "Войти",
