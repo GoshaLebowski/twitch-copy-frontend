@@ -29,7 +29,6 @@ async function findAllCategories() {
 				.findAllCategories as FindAllCategoriesQuery['findAllCategories']
 		}
 	} catch (error) {
-		console.log(error)
 		throw new Error('Ошибка при получени категорий')
 	}
 }
