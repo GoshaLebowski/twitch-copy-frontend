@@ -1,40 +1,55 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
+import { TurnstileInstance } from '@marsidev/react-turnstile'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/common/Button'
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel } from '@/components/ui/common/Form'
+import {
+	Form,
+	FormControl,
+	FormDescription,
+	FormField,
+	FormItem,
+	FormLabel
+} from '@/components/ui/common/Form'
 import { Input } from '@/components/ui/common/Input'
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/common/InputOTP'
+import {
+	InputOTP,
+	InputOTPGroup,
+	InputOTPSlot
+} from '@/components/ui/common/InputOTP'
+import { TurnstileField } from '@/components/ui/elements/TurnstileField'
 
 import { useLoginUserMutation } from '@/graphql/generated/output'
 
-
-import { loginSchema, type TypeLoginSchema } from '@/schemas/auth/login.schema'
-
-import { AuthWrapper } from '../AuthWrapper'
 import { useAuth } from '@/hooks/useAuth'
 
+import { type TypeLoginSchema, loginSchema } from '@/schemas/auth/login.schema'
+
+import { AuthWrapper } from '../AuthWrapper'
+
 export function LoginForm() {
-	const t = useTranslations(`auth.login`)
+	const t = useTranslations('auth.login')
 
 	const { auth } = useAuth()
 
 	const router = useRouter()
 
 	const [isShowTwoFactor, setIsShowTwoFactor] = useState(false)
+	const turnstileRef = useRef<TurnstileInstance>(null)
 
 	const form = useForm<TypeLoginSchema>({
 		resolver: zodResolver(loginSchema),
 		defaultValues: {
 			login: '',
-			password: ''
+			password: '',
+			turnstileToken: ''
 		}
 	})
 
@@ -42,6 +57,8 @@ export function LoginForm() {
 		onCompleted(data) {
 			if (data.loginUser.message) {
 				setIsShowTwoFactor(true)
+				turnstileRef.current?.reset()
+				form.setValue('turnstileToken', '')
 			} else {
 				auth()
 				toast.success(t(`successMessage`))
@@ -50,13 +67,15 @@ export function LoginForm() {
 		},
 		onError() {
 			toast.error(t('errorMessage'))
+			turnstileRef.current?.reset()
+			form.setValue('turnstileToken', '')
 		}
 	})
 
 	const { isValid } = form.formState
 
 	function onSubmit(data: TypeLoginSchema) {
-		login({ variables: { data } })
+		void login({ variables: { data } })
 	}
 
 	return (
@@ -71,30 +90,36 @@ export function LoginForm() {
 					className={`grid gap-y-3`}
 				>
 					{isShowTwoFactor ? (
-						<FormField
-							control={form.control}
-							name={`pin`}
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>{t(`pinLabel`)}</FormLabel>
-									<FormControl>
-										<InputOTP maxLength={6} {...field}>
-											<InputOTPGroup>
-												<InputOTPSlot index={0} />
-												<InputOTPSlot index={1} />
-												<InputOTPSlot index={2} />
-												<InputOTPSlot index={3} />
-												<InputOTPSlot index={4} />
-												<InputOTPSlot index={5} />
-											</InputOTPGroup>
-										</InputOTP>
-									</FormControl>
-									<FormDescription>
-										{t(`pinDescription`)}
-									</FormDescription>
-								</FormItem>
-							)}
-						/>
+						<>
+							<FormField
+								control={form.control}
+								name={`pin`}
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>{t(`pinLabel`)}</FormLabel>
+										<FormControl>
+											<InputOTP maxLength={6} {...field}>
+												<InputOTPGroup>
+													<InputOTPSlot index={0} />
+													<InputOTPSlot index={1} />
+													<InputOTPSlot index={2} />
+													<InputOTPSlot index={3} />
+													<InputOTPSlot index={4} />
+													<InputOTPSlot index={5} />
+												</InputOTPGroup>
+											</InputOTP>
+										</FormControl>
+										<FormDescription>
+											{t(`pinDescription`)}
+										</FormDescription>
+									</FormItem>
+								)}
+							/>
+							<TurnstileField
+								control={form.control}
+								turnstileRef={turnstileRef}
+							/>
+						</>
 					) : (
 						<>
 							<FormField
@@ -121,7 +146,9 @@ export function LoginForm() {
 								name={`password`}
 								render={({ field }) => (
 									<FormItem>
-										<div className={`flex items-center justify-between`}>
+										<div
+											className={`flex items-center justify-between`}
+										>
 											<FormLabel>
 												{t(`passwordLabel`)}
 											</FormLabel>
@@ -145,6 +172,11 @@ export function LoginForm() {
 										</FormDescription>
 									</FormItem>
 								)}
+							/>
+							<TurnstileField
+								control={form.control}
+								turnstileRef={turnstileRef}
+								disabled={isLoadingLogin}
 							/>
 						</>
 					)}

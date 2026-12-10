@@ -6,7 +6,8 @@ export const createAccountSchema = z.object({
 		.min(1)
 		.regex(/^[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$/),
 	email: z.string().email().min(3),
-	password: z.string().min(8)
+	password: z.string().min(8),
+	turnstileToken: z.string().min(1)
 })
 
 export type TypeCreateAccountSchema = z.infer<typeof createAccountSchema>
